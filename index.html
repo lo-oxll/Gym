@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عضلة: دليل التمارين</title>
+<meta name="claude:search" content="دليل تمارين عربي: مجسم عضلات أمامي وخلفي تنقر عليه لتظهر تمارين كل عضلة، واقتراح برنامج حسب الوزن والطول والعمر والجنس، ومرتّب للكورس الذي تكتبه بنفسك. Workout planner, muscle map.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<main>
+<h1>دليل التمارين</h1>
+<nav role="tablist"><button data-t="0" aria-selected="true">المجسم</button><button data-t="1">برنامج يناسبك</button><button data-t="2">كورسي</button></nav>
+
+<section class="two">
+<div class="card"><div class="figs"><div>أمامي<svg id="front" viewBox="20 8 160 400"></svg></div><div>خلفي<svg id="back" viewBox="20 8 160 400"></svg></div></div><div class="chips" id="chips"></div></div>
+<div class="card" id="list" aria-live="polite"><h2>اختر عضلة</h2><small>انقر على المجسم أو على اسم العضلة.</small></div>
+</section>
+
+<section hidden>
+<div class="card form">
+<label>الوزن (كغم)<input id="w" type="number" min="30" max="250"></label>
+<label>الطول (سم)<input id="h" type="number" min="120" max="230"></label>
+<label>العمر<input id="age" type="number" min="12" max="90"></label>
+<label>الجنس<select id="sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+<label>الهدف<select id="goal"><option value="mass">بناء عضل</option><option value="fat">تنشيف</option><option value="str">قوة</option></select></label>
+<label>المستوى<select id="lvl"><option value="0">مبتدئ</option><option value="1">متوسط</option><option value="2">متقدم</option></select></label>
+<button class="go" id="make" style="grid-column:1/-1">اعرض برنامجي</button>
+</div>
+<div id="plan"></div>
+</section>
+
+<section hidden>
+<div class="card">
+<label for="txt">اكتب تمرينًا في كل سطر، مثل: بنج برس 4×10</label>
+<textarea id="txt" placeholder="بنج برس 4×10&#10;سحب عالي 4×12&#10;سكوات 4×8&#10;باي دمبل 3×12&#10;تراي كيبل 3×12&#10;بلانك 3×40"></textarea>
+<div class="form"><label>أيام التمرين المتتالية<input id="on" type="number" min="1" max="6" value="2"></label><label>أيام الراحة<input id="off" type="number" min="0" max="3" value="1"></label></div>
+<p style="margin:10px 0"><small>لتقسيم الأيام بنفسك اكتب سطرًا يبدأ بكلمة «يوم» قبل تمارين كل يوم.</small></p>
+<button class="go" id="sort">رتّب الكورس</button>
+</div>
+<div id="course"></div>
+</section>
+</main>
+<script src="app.js"></script><script src="map.js"></script><script src="viewer.js"></script><script src="extras.js"></script>
+</body>
+</html>
