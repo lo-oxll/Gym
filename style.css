@@ -61,11 +61,3 @@ button,input,select,textarea,summary,label,.mu{touch-action:manipulation}
 .mu{fill:#a9473f;stroke:#f3dcd2;stroke-width:.7}
 .fib{fill:none;stroke:#fff;stroke-width:.45;opacity:.4;pointer-events:none}
 .mu.on{fill:#1e78ff;stroke:#cfe3ff}.chips button.on{background:#1e78ff;border-color:#1e78ff}
-/* قسم تمارين 3D */
-#view2{position:relative;border-radius:10px;overflow:hidden;background:linear-gradient(#242b38 0 55%,#3b465a 80%,#7d97bd)}
-#vname2{position:absolute;top:8px;right:12px;left:12px;pointer-events:none;color:#fff}
-#mcv2{display:block;width:100%;height:min(62vh,520px);touch-action:none;cursor:grab;transition:opacity .25s}
-#view2.busy #mcv2{opacity:.35}
-#vbar2{margin:6px 0 14px;flex-wrap:wrap}#vbar2 button{padding:6px 14px}#vbar2 [aria-pressed=true]{border-color:var(--hot)}
-#wrong{flex-wrap:wrap}#wrong button[aria-pressed=true]{border-color:var(--hot)}
-@media print{#view2,#vmsg2{display:none}}
