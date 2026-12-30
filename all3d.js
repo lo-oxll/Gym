@@ -1,21 +1,49 @@
 // الأداء الصحيح والأخطاء الشائعة تحت المجسم.
 (()=>{
 const REG={elbows:'المرفقين',knees:'الركبتين',back:'الظهر',hips:'الورك',shoulders:'الكتفين',wrists:'الرسغين',head:'الرأس',neck:'الرقبة',feet:'القدمين',ankles:'الكاحلين',torso:'الجذع',arms:'الذراعين',legs:'الرجلين'};
-const wrong=document.createElement('div');wrong.className='acts';wrong.style.flexWrap='wrap';
+const wrong=document.createElement('div');wrong.className='acts';wrong.style.flexWrap='wrap';wrong.hidden=true;
+const toggle=document.createElement('button');toggle.textContent='الحركات الخطأ';toggle.setAttribute('aria-expanded','false');toggle.disabled=true;
 const look=document.createElement('button');look.textContent=window.SKIN?'المظهر العادي':'المظهر التشريحي';
 look.onclick=()=>{try{localStorage.setItem('look',window.SKIN?'plain':'anatomy');location.reload()}catch(e){}};
-$('#vbar').append(look);$('#vbar').after(wrong);
-let byId={},current;
+$('#vbar').append(look,toggle);$('#vbar').after(wrong);
+let byId={},current,failed=false;
+toggle.onclick=()=>{
+ if(failed)return load();
+ wrong.hidden=!wrong.hidden;toggle.setAttribute('aria-expanded',!wrong.hidden);
+ if(wrong.hidden)wrong.firstChild?.click(); // عند الإخفاء يرجع الأداء الصحيح
+};
 function draw(){
  const list=byId[CLIPS[current]?.[0]]?.mistakes||[];
  wrong.replaceChildren();
+ toggle.disabled=!failed&&!list.length;
  const add=(text,m)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',!m);
   b.onclick=()=>{try{window.viewer3d.compare(m,!!m);[...wrong.children].forEach(c=>c.setAttribute('aria-pressed',c===b))}catch(e){$('#vmsg').textContent='هذا الخطأ غير متوفر لهذا التمرين.'}};wrong.append(b)};
  if(list.length){add('الأداء الصحيح',null);list.forEach(m=>add('خطأ'+(REG[m.region]?' '+REG[m.region]:'')+': '+m.label,m))}
 }
 window.onClip=key=>{current=key;draw()};
-fetch('data/catalog.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
- byId=Object.fromEntries((Array.isArray(j)?j:j.exercises).map(x=>[x.id,x]));
- if(current)draw();
-}).catch(e=>console.error(e));
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status+' for '+u);return r.json()});
+function load(){
+ failed=false;toggle.textContent='الحركات الخطأ';
+ json('data/catalog.json').catch(()=>json(window.REPO+'data/catalog.json')).then(j=>{
+  byId=Object.fromEntries((Array.isArray(j)?j:j.exercises).map(x=>[x.id,x]));
+  if(current)draw();
+ }).catch(e=>{console.error(e);failed=true;toggle.disabled=false;toggle.textContent='تعذّر تحميل الأخطاء، أعد المحاولة'});
+}
+load();
+// معاينة متحركة أمام كل تمرين
+const PREV=new Map([["arnold-press",1],["back-extension",1],["barbell-bench-press",1],["barbell-bent-over-row",1],["barbell-close-grip-bench-press",1],["barbell-curl",1],["barbell-deadlift",1],["barbell-hip-thrust",1],["barbell-incline-bench-press",1],["barbell-overhead-press",1],["barbell-romanian-deadlift",1],["barbell-shrug",1],["barbell-squat",1],["barbell-upright-row",1],["barbell-wrist-curl",1],["bicycle-crunches",1],["bodyweight-alternating-lateral-lunge",1],["bodyweight-russian-twist",1],["bodyweight-squat",1],["cable-bar-curl",1],["cable-crossover-rear-delt-fly",1],["cable-front-raise",1],["cable-kickback",1],["cable-low-single-arm-lateral-raise",1],["cable-pec-fly",1],["cable-pull-through",1],["cable-rope-face-pulls",1],["cable-rope-hammer-curl",1],["cable-rope-overhead-tricep-extension",1],["cable-rope-pushdown",1],["cable-upright-row",1],["cable-wood-chopper",1],["captains-chair-knee-raise",1],["cat-camel",1],["chest-supported-t-bar-row",1],["crunches",1],["dead-bug",1],["dead-hang",1],["decline-barbell-bench-press",1],["decline-machine-chest-press",1],["decline-push-up",1],["diamond-push-ups",1],["dumbbell-bench-press",1],["dumbbell-bulgarian-split-squat",1],["dumbbell-chest-fly",1],["dumbbell-concentration-curl",1],["dumbbell-curl",1],["dumbbell-deadlift",1],["dumbbell-decline-bench-press",1],["dumbbell-farmer-carry",1],["dumbbell-front-raise",1],["dumbbell-goblet-squat",1],["dumbbell-hammer-curl",1],["dumbbell-incline-bench-press",1],["dumbbell-incline-curl",1],["dumbbell-lateral-raise",1],["dumbbell-pullover",1],["dumbbell-rear-delt-fly",1],["dumbbell-seated-overhead-press",1],["dumbbell-seated-overhead-tricep-extension",1],["dumbbell-shrug",1],["dumbbell-single-arm-row",1],["dumbbell-single-leg-calf-raise",1],["dumbbell-step-up-high",1],["dumbbell-stiff-leg-deadlift",1],["dumbbell-sumo-squat",1],["dumbbell-upright-row",1],["dumbbell-wrist-curl",1],["dumbbell-wrist-extension",1],["elbow-side-plank",1],["elliptical",1],["ez-bar-curl",1],["ez-bar-preacher-curl",1],["ez-bar-skullcrusher",1],["forward-lunge",1],["front-plank-on-elbows",1],["glute-bridge",1],["good-mornings",1],["hanging-leg-raise",1],["incline-machine-chest-press",1],["incline-push-up",1],["incline-treadmill-walk",1],["inverted-row",1],["jump-rope",1],["kneeling-cable-crunch",1],["lat-pulldown",1],["lying-leg-curl",1],["lying-straight-leg-raise",1],["machine-assisted-pull-up",1],["machine-back-extension",1],["machine-cable-v-bar-push-downs",1],["machine-chest-press",1],["machine-crunch",1],["machine-dips",1],["machine-hack-squat",1],["machine-hip-abduction",1],["machine-hip-adduction",1],["machine-hip-thrust",1],["machine-lat-pullover",1],["machine-lateral-raise",1],["machine-leg-extension",2],["machine-leg-press",2],["machine-neutral-row",2],["machine-pec-fly",2],["machine-preacher-curl",2],["machine-seated-cable-row",2],["machine-seated-calf-raise",2],["neutral-grip-lat-pulldown",2],["nordic-hamstring-curl",2],["parallel-bar-dips",2],["pike-push-up",2],["plate-front-raise",2],["pull-ups",2],["push-up",2],["reverse-grip-barbell-curl",2],["reverse-pec-deck",2],["romanian-deadlift-hamstring-sweeps",2],["seated-leg-curl",2],["selectorized-overhead-press-machine",2],["single-leg-standing-calf-raise",2],["single-legged-romanian-deadlifts",2],["sissy-squat",2],["smith-machine-bench-press",2],["smith-machine-incline-bench-press",2],["smith-machine-seated-overhead-press",2],["smith-machine-squat",2],["smith-machine-standing-shrugs",2],["stability-ball-leg-curl",2],["standing-calf-raise-machine",2],["steady-state-rowing-machine",2],["straight-arm-lat-pulldown",2],["supermans",2],["trap-bar-deadlift",2],["upright-stationary-bike",2]]);
+function previews(){
+ document.querySelectorAll('#found li,#list li,#plan li,#course li').forEach(li=>{
+  if(li.querySelector('.pv'))return;
+  const b=li.querySelector('bdi'),name=b?b.textContent:li.firstChild.textContent.trim();
+  const hit=byName(name)||matchEx(name),id=hit&&CLIPS[hit.name]?.[0],dir=PREV.get(id);
+  if(!dir)return;
+  const img=new Image(96,96);img.className='pv';img.loading='lazy';img.alt='حركة تمرين '+hit.name;
+  img.onerror=()=>{img.remove();li.classList.remove('has-pv')};
+  img.src=`data/previews/${dir}/${id}.webp`;
+  li.classList.add('has-pv');li.append(img);
+ });
+}
+new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.matches('.pv'))))previews()}).observe($('main'),{childList:true,subtree:true});
+previews();
 })();

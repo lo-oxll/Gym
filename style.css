@@ -61,3 +61,8 @@ button,input,select,textarea,summary,label,.mu{touch-action:manipulation}
 .mu{fill:#a9473f;stroke:#f3dcd2;stroke-width:.7}
 .fib{fill:none;stroke:#fff;stroke-width:.45;opacity:.4;pointer-events:none}
 .mu.on{fill:#1e78ff;stroke:#cfe3ff}.chips button.on{background:#1e78ff;border-color:#1e78ff}
+/* معاينة الحركة أمام كل تمرين */
+li.has-pv{position:relative;padding-left:108px;min-height:114px}
+.pv{position:absolute;left:0;top:9px;width:96px;height:96px;border-radius:10px;background:#2b3445}
+#vbar+.acts[hidden]{display:none}
+@media print{.pv{display:none}li.has-pv{padding-left:0;min-height:0}}
