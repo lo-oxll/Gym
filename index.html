@@ -14,7 +14,7 @@
 <nav role="tablist"><button data-t="0" aria-selected="true">المجسم</button><button data-t="1">برنامج يناسبك</button><button data-t="2">كورسي</button></nav>
 
 <section class="two">
-<div class="card"><div class="figs"><div>أمامي<svg id="front" viewBox="20 8 160 400"></svg></div><div>خلفي<svg id="back" viewBox="20 8 160 400"></svg></div></div><div class="chips" id="chips"></div></div>
+<div class="card"><div id="view"><h2 id="vname"></h2><canvas id="mcv" role="img" aria-label="مجسم ثلاثي الأبعاد يؤدي التمرين"></canvas></div><small id="vmsg" role="status"></small><div class="acts" id="vbar"><button data-a="play">إيقاف / تشغيل</button><button data-a="slow" aria-pressed="false">حركة بطيئة</button><button data-a="sex">ذكر / أنثى</button></div><div class="figs"><div>أمامي<svg id="front" viewBox="20 8 160 400"></svg></div><div>خلفي<svg id="back" viewBox="20 8 160 400"></svg></div></div><div class="chips" id="chips"></div></div>
 <div class="card" id="list" aria-live="polite"><h2>اختر عضلة</h2><small>انقر على المجسم أو على اسم العضلة.</small></div>
 </section>
 
@@ -42,6 +42,6 @@
 <div id="course"></div>
 </section>
 </main>
-<script src="app.js"></script><script src="map.js"></script><script src="viewer.js"></script><script src="extras.js"></script>
+<script src="pack.js"></script><script src="app.js"></script><script src="map.js"></script><script src="viewer.js"></script><script src="extras.js"></script><script src="model.js"></script>
 </body>
 </html>

@@ -35,3 +35,10 @@ dialog{width:min(560px,94vw);background:var(--card);color:var(--ink);border:1px 
 #timer b{min-width:3.5em;text-align:center}
 @media print{nav,.form,button,textarea,label,#timer,section .card:has(#txt){display:none!important}body{background:#fff;color:#000}}
 #timer[hidden]{display:none}
+#view{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,var(--card),var(--bg) 60%,var(--line))}
+#vname{position:absolute;top:8px;right:12px;left:12px;pointer-events:none}
+#mcv{display:block;width:100%;height:min(62vh,520px);touch-action:none;cursor:grab;transition:opacity .25s}
+#view.busy #mcv{opacity:.35}
+#vbar{margin:6px 0 14px;flex-wrap:wrap}#vbar button{padding:6px 14px}#vbar [aria-pressed=true]{border-color:var(--hot)}
+.figs svg{max-height:300px}
+@media print{#view,#vmsg{display:none}}
