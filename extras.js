@@ -49,7 +49,15 @@ function png(){
 // log + rest timer
 const dlg=add('<dialog><h2></h2><div class="form"><label>الوزن (كغم)<input id="lw" type="number" min="0" step="0.5"></label><label>العدات<input id="lr" type="number" min="1"></label><label>الراحة (ثانية)<input id="ls" type="number" value="90" min="10"></label></div><div class="acts"><button>حفظ وابدأ الراحة</button><button>إلغاء</button></div></dialog>');
 document.body.append(dlg);let cur;
-function logSet(n){cur=n;dlg.querySelector('h2').textContent=n;dlg.showModal()}
+function nextTip(n){
+ const L=get().filter(x=>x.n===n);if(!L.length)return '';
+ const d=L.map(x=>x.d).sort().pop(),S=L.filter(x=>x.d===d),w=Math.max(...S.map(x=>x.w)),r=Math.min(...S.filter(x=>x.w===w).map(x=>x.r));
+ if(!w)return 'المقترح: وزن الجسم × '+(r+1);
+ const step=w<20?1:2.5,[nw,nr]=r>=12?[w+step,8]:r<8?[Math.max(0,w-step),8]:[w,r+1];
+ return 'المقترح: '+nw+' كغم × '+nr+' (آخر مرة '+w+' × '+r+')';
+}
+const tip=document.createElement('small');dlg.querySelector('h2').after(tip);
+function logSet(n){cur=n;tip.textContent=nextTip(n);dlg.querySelector('h2').textContent=n;dlg.showModal()}
 const [ok,no]=dlg.querySelectorAll('button');no.onclick=()=>dlg.close();
 ok.onclick=()=>{const w=$('#lw').value,r=+$('#lr').value;if(w===''||!r)return;put([...get(),{n:cur,w:+w,r,d:new Date().toLocaleDateString('en-CA')}]);dlg.close();rest(+$('#ls').value||90);charts()};
 const bar=add('<div id="timer" hidden><button class="btn">+15</button><b></b><button class="btn">✕</button></div>');
@@ -63,7 +71,7 @@ function charts(){
  const L=log.filter(x=>x.n===sel.value);if(!L.length){$('#chart').innerHTML='<p>لا يوجد تسجيل بعد.</p>';return}
  const best={};L.forEach(x=>best[x.d]=Math.max(best[x.d]??0,x.w));
  const v=Object.values(best),max=Math.max(...v)||1,pt=v.map((y,i)=>[v.length>1?10+i*280/(v.length-1):150,130-y/max*110]);
- $('#chart').innerHTML=`<svg viewBox="0 0 300 140" direction="ltr"><polyline fill="none" stroke="var(--hot)" stroke-width="3" points="${pt.join(' ')}"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--hot)"/><text x="${p[0]}" y="${p[1]-7}" font-size="9" text-anchor="middle" fill="var(--ink)">${v[i]}</text>`).join('')}</svg><ul>${L.slice(-10).reverse().map(x=>`<li>${x.w} كغم × ${x.r}<small>${x.d}</small></li>`).join('')}</ul>`;
+ $('#chart').innerHTML=`<p><b>${nextTip(sel.value)}</b></p><svg viewBox="0 0 300 140" direction="ltr"><polyline fill="none" stroke="var(--hot)" stroke-width="3" points="${pt.join(' ')}"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--hot)"/><text x="${p[0]}" y="${p[1]-7}" font-size="9" text-anchor="middle" fill="var(--ink)">${v[i]}</text>`).join('')}</svg><ul>${L.slice(-10).reverse().map(x=>`<li>${x.w} كغم × ${x.r}<small>${x.d}</small></li>`).join('')}</ul>`;
 }
 // log backup
 const backup=add('<div class="card"><div class="acts"><button>تصدير السجل</button><button>استيراد السجل</button></div><input type="file" accept=".json,application/json" hidden><small role="status">السجل محفوظ في هذا المتصفح فقط، فاحتفظ بنسخة منه.</small></div>');

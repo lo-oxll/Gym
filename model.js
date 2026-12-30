@@ -9,11 +9,12 @@ async function open3d(key){
   name=key;title.textContent=key;msg.textContent='جارٍ التحميل…';view.classList.add('busy');
   const id=++run;retry.hidden=true;
   try{
-    viewer??=new Viewer3D($('#mcv'),{data:'data'});
+    viewer??=new Viewer3D($('#mcv'),{data:'data'});window.viewer3d=viewer;
     viewer.play();
     const [clip,levels]=CLIPS[key];
     await viewer.load(clip,sex,levels);
     if(id!==run)return;
+    window.onClip?.(key);
     msg.textContent='اسحب للتدوير، وقرّب بإصبعين.';view.classList.remove('busy');
   }catch(e){
     if(id!==run)return;

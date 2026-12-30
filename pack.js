@@ -1,6 +1,7 @@
 // Serves the original data/<dir>/<file> paths from the bundles in data/packs.
 (()=>{
 window.REPO='https://raw.githubusercontent.com/cihataykas/talktofit-3d-exercises/main/';
+try{window.SKIN=localStorage.getItem('look')==='plain'?'':'-anatomy'}catch(e){window.SKIN='-anatomy'}
 const cache=new Map(),KEEP=8;
 let index;
 const load=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status+' for '+url);return r.arrayBuffer()});
