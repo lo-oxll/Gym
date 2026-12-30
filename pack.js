@@ -1,5 +1,6 @@
 // Serves the original data/<dir>/<file> paths from the bundles in data/packs.
 (()=>{
+window.REPO='https://raw.githubusercontent.com/cihataykas/talktofit-3d-exercises/main/';
 const cache=new Map(),KEEP=8;
 let index;
 const load=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status+' for '+url);return r.arrayBuffer()});
@@ -14,7 +15,11 @@ window.packFetch=async(path,signal)=>{
   index??=load('data/packs/index.json').then(b=>JSON.parse(new TextDecoder().decode(b)));
   index.catch(()=>index=undefined);
   const entry=(await index)[path];
-  if(!entry)throw new Error('Missing '+path);
+  if(!entry){ // ليس في الحزم المحلية: نجلبه من المستودع
+    const r=await fetch(window.REPO+path,{signal});
+    if(!r.ok)throw new Error('Missing '+path);
+    return r;
+  }
   const [name,start,length]=entry,buf=await get('data/packs/'+name+'.bin');
   signal?.throwIfAborted();
   return new Response(buf.slice(start,start+length));

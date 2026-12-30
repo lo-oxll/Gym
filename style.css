@@ -49,3 +49,7 @@ h3{font-size:.95rem;margin-top:12px}
 .alts [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
 summary{cursor:pointer;font-size:.8rem;margin-top:4px}
 #tocourse{margin-top:10px}
+
+/* يمنع تكبير iOS التلقائي عند اختيار حقل، وتكبير النقر المزدوج */
+input,select,textarea{font-size:16px!important}
+button,input,select,textarea,summary,label,.mu{touch-action:manipulation}

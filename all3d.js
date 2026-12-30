@@ -1,0 +1,35 @@
+// كل تمارين talktofit: الفهرس والحركات تُجلب من المستودع عند الطلب.
+(()=>{
+const AR={Chest:'الصدر',Lats:'المجنص','Upper Back':'أعلى الظهر','Lower Back':'أسفل الظهر',Traps:'الترابيس',Biceps:'الباي',Triceps:'التراي',Forearms:'الساعد',Abs:'البطن',Obliques:'الخواصر',Quads:'الأفخاذ الأمامية',Quadriceps:'الأفخاذ الأمامية',Hamstrings:'الأفخاذ الخلفية',Glutes:'المؤخرة',Calves:'السمانة',Adductors:'الضامة',Abductors:'المبعدة'};
+const TERMS={'بنج':'bench','ضغط':'press','سحب':'pull','تجديف':'row','سكوات':'squat','طعن':'lunge','رفرف':'raise','تفتيح':'fly','شناو':'push-up','عقل':'pull-up','بلانك':'plank','كيبل':'cable','دمبل':'dumbbell','بار':'barbell','جهاز':'machine','سمث':'smith','لاري':'preacher','مطرق':'hammer','ميت':'deadlift','كرنش':'crunch','متوازي':'dip','سمان':'calf','حوض':'hip','تمدد':'stretch'};
+const box=document.createElement('div');box.className='card';
+box.innerHTML='<h2>كل تمارين 3D</h2><select aria-label="العضلة"></select><input type="search" placeholder="بحث: bench أو سحب كيبل" aria-label="بحث في تمارين 3D"><small role="status">جارٍ تحميل الفهرس…</small><ul></ul><button class="btn" hidden>المزيد</button>';
+$('.two').after(box);
+const [sel,q,note,ul,more]=['select','input','small','ul','button'].map(s=>box.querySelector(s));
+let all=[],n=30;
+const main=x=>[...(x.muscles||[])].sort((a,b)=>b.share-a.share)[0]?.name||'';
+function draw(){
+ const words=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean).map(w=>(Object.entries(TERMS).find(([a])=>w.includes(a))||[,w])[1]);
+ const hit=all.filter(x=>(!sel.value||main(x)===sel.value)&&words.every(w=>x.name.toLowerCase().includes(w)));
+ note.textContent=hit.length+' تمرين';
+ ul.innerHTML=hit.slice(0,n).map(x=>`<li><bdi>${esc(x.name)}</bdi><small>${esc(AR[main(x)]||main(x))}</small><div class="acts"><button data-id="${esc(x.id)}">عرض 3D</button></div></li>`).join('');
+ more.hidden=hit.length<=n;
+}
+async function load(){
+ try{
+  const r=await fetch(REPO+'data/catalog.json');if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  all=(Array.isArray(j)?j:j.exercises||Object.values(j)).filter(x=>x?.id&&x.name);
+  sel.innerHTML='<option value="">كل العضلات</option>'+[...new Set(all.map(main))].filter(Boolean).map(m=>`<option value="${esc(m)}">${esc(AR[m]||m)}</option>`).join('');
+  draw();
+ }catch(e){note.textContent='تعذّر تحميل الفهرس، تحقق من الإنترنت.';more.hidden=false;more.textContent='إعادة المحاولة'}
+}
+sel.onchange=q.oninput=()=>{n=30;draw()};
+more.onclick=()=>{if(!all.length){more.textContent='المزيد';return load()}n+=30;draw()};
+ul.onclick=e=>{
+ const x=all.find(y=>y.id===e.target.dataset.id);if(!x)return;
+ CLIPS[x.name]=[x.id,(x.muscles||[]).map(m=>m.share)];
+ show3d(x.name);
+};
+load();
+})();
