@@ -55,3 +55,9 @@ input,select,textarea{font-size:16px!important}
 button,input,select,textarea,summary,label,.mu{touch-action:manipulation}
 #view{background:linear-gradient(#242b38 0 55%,#3b465a 80%,#7d97bd)}#vname{color:#fff}
 #vbar+.acts{margin-bottom:12px}#vbar+.acts button[aria-pressed=true]{border-color:var(--hot)}
+/* المجسم الأمامي والخلفي */
+.figs svg{max-height:420px}
+.skin{fill:var(--body);stroke:none}
+.mu{fill:#a9473f;stroke:#f3dcd2;stroke-width:.7}
+.fib{fill:none;stroke:#fff;stroke-width:.45;opacity:.4;pointer-events:none}
+.mu.on{fill:#1e78ff;stroke:#cfe3ff}.chips button.on{background:#1e78ff;border-color:#1e78ff}

@@ -3,14 +3,40 @@ const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=Object.fromEntries(Object.entries(LIB).map(([k,[t,kind,g]])=>[k,[t,kind,g.flatMap(x=>x[1])]]));
 const ex=k=>M[k][2].map(s=>s.split('|'));
 
-// figure
-const E=(k,x,y,a,b,r=0)=>`<ellipse class="mu" data-m="${k}" cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${r} ${x} ${y})"/>`;
-const P=(k,d)=>`<path class="mu" data-m="${k}" d="${d}"/>`;
-const base=`<g stroke="var(--body)" fill="var(--body)" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="30" r="18"/><path d="M92 46h16v12l28 8-12 72 6 62H70l6-62-12-72 28-8z" stroke-width="6"/>${[0,200].map(x=>{const s=v=>x?x-v:v;return `<path fill="none" stroke-width="20" d="M${s(68)} 76L${s(53)} 140L${s(39)} 212"/><path fill="none" stroke-width="30" d="M${s(84)} 205L${s(81)} 295"/><path fill="none" stroke-width="20" d="M${s(81)} 295L${s(78)} 390"/>`}).join('')}</g>`;
-const mirror=h=>h+`<g transform="matrix(-1 0 0 1 200 0)">${h}</g>`;
-const arm=k=>E(k,59,115,9,23,17)+E('forearm',45,174,8,29,14)+E('calves',79,338,10,30);
-$('#front').innerHTML=base+mirror(P('traps','M91 52L91 63L75 66Z')+E('shoulder',70,78,12,14,25)+P('chest','M99 68L79 69Q73 91 86 100Q96 103 99 97Z')+P('obliques','M86 105L77 103L81 168L86 178Z')+P('abs','M88 105h11v72q-9 0-11-8z')+E('quads',82,246,13,45,4)+E('adductor',95,232,4.5,28,4)+arm('biceps'));
-$('#back').innerHTML=base+mirror(P('traps','M99 52L91 57L73 68L88 82L99 122Z')+E('rear',70,80,11,13,25)+P('back','M98 126L86 88L74 88Q77 125 88 154L98 162Z')+P('lower','M89 160L99 166V188L89 184Z')+E('glutes',87,205,12,17)+E('hams',83,260,13,37,3)+arm('triceps'));
+// figure: نصف أيسر يُعكس، مع تضييق وتوسيع حسب الجنس
+const BODY='M100 12C89 12 85 21 86 31C87 40 90 45 92 48L91 60C85 66 76 66 69 70C59 73 55 83 55 94C54 108 50 116 49 128C47 138 46 144 43 154C38 168 35 188 34 208C29 214 27 226 30 232C34 238 39 232 39 226L43 231C47 228 46 218 45 212C50 196 57 178 60 165C63 153 66 144 68 134L73 112C75 130 79 148 80 165C79 180 73 190 72 204C68 228 70 262 76 292C77 300 76 304 75 310C71 326 74 346 80 370L81 386C79 392 73 396 75 399C81 402 90 400 91 396L90 384C92 364 97 340 95 316C94 306 94 300 95 292C98 268 99 236 100 212Z';
+const ARM=[['shoulder','M76 70C65 70 57 78 56 90C55 98 57 103 60 105C66 100 70 94 73 90C76 83 79 75 76 70Z'],['forearm','M51 141C57 138 65 143 64 150C62 164 54 182 45 208L36 207C37 188 40 169 45 156C47 149 48 144 51 141Z']];
+const LEG=['calves','M76 308C70 326 74 348 82 366C87 354 87 332 84 314C82 306 79 303 76 308ZM89 312C86 326 87 344 90 356C96 340 96 322 92 312Z'];
+const FRONT=[['traps','M92 52L91 62L77 68L93 68Z'],...ARM,
+ ['chest','M99 70C92 68 82 69 77 72C74 81 70 91 72 98C77 108 92 110 99 104Z'],
+ ['biceps','M61 107C68 98 74 98 72 110C70 124 66 134 59 139C52 141 50 136 52 128C54 118 57 111 61 107Z'],
+ ['abs','M99 111C94 109 89 111 89 116L90 126C93 128 97 127 99 126ZM99 130C96 129 91 130 90 133L90 143C93 145 97 144 99 143ZM99 147C96 146 91 147 90 150L91 161C94 163 97 162 99 161ZM99 165L91 166C91 180 94 193 99 200Z'],
+ ['obliques','M74 107C78 110 83 112 86 112L87 150C88 168 90 180 94 192C88 188 82 182 80 176C83 158 76 128 74 107Z'],
+ ['quads','M77 196C70 220 71 256 78 282C82 270 83 250 83 232C84 218 81 204 77 196ZM81 194C86 210 90 232 87 266L84 282C91 278 90 250 92 232C91 218 87 204 81 194ZM92 252C88 264 86 280 89 290C96 292 97 270 95 256Z'],
+ ['adductor','M84 193L99 209C98 224 97 238 93 248C92 228 89 210 84 193Z'],LEG];
+const BACK=[['traps','M99 49L93 52L91 62L72 70C82 74 87 78 90 88C93 104 96 118 99 128Z'],
+ ['rear','M74 72C64 71 57 79 56 90C55 98 57 103 60 105C68 98 76 89 80 80Z'],
+ ['back','M82 79C88 90 93 112 98 134L98 148L87 166C84 150 76 132 73 112C72 100 74 90 82 79Z'],
+ ['triceps','M63 102C72 96 76 102 73 112C71 126 66 136 58 141C52 142 51 134 53 124C55 114 58 106 63 102Z'],ARM[1],
+ ['lower','M99 151L90 166C87 176 88 184 93 188L99 191Z'],
+ ['glutes','M86 176C76 182 71 196 73 210C80 218 94 218 99 208L99 194C94 190 89 184 86 176Z'],
+ ['hams','M76 219C72 240 74 268 79 296C84 286 85 268 85 252C85 238 82 226 76 219ZM85 220C90 236 88 262 89 280L93 296C97 272 99 244 98 218C94 222 89 222 85 220Z'],LEG];
+// خطوط الألياف
+const FIBF='M97 75L78 77M97 83L74 88M97 91L74 98M97 98L82 104M70 76L60 101M73 79L65 99M63 112L56 134M81 205L86 262M75 215L78 268';
+const FIBB='M97 60L80 71M97 75L88 77M97 92L91 89M96 135L76 105M95 146L79 122M91 155L82 143M97 196L77 205M96 203L80 213M67 108L58 134M81 234L82 282M93 232L92 280';
+let female=false;
+function figures(){
+ const sc=y=>female?(y<46?.94:y<100?.86:y<165?.84:y<190?1:y<250?1.14:1):1;
+ const warp=d=>d.replace(/([\d.]+) ([\d.]+)/g,(m,x,y)=>(100+(x-100)*(Math.abs(x-100)<44?sc(+y):sc(Math.min(+y,100)))).toFixed(1)+' '+y);
+ const flip=h=>h+`<g transform="matrix(-1 0 0 1 200 0)">${h}</g>`;
+ [['#front',FRONT,FIBF],['#back',BACK,FIBB]].forEach(([id,list,fib])=>{
+  const on=document.querySelector('#chips .on')?.dataset.m||document.querySelector('.mu.on')?.dataset.m;
+  $(id).innerHTML=flip(`<path class="skin" d="${warp(BODY)}"/>`+list.map(([k,d])=>`<path class="mu${k===on?' on':''}" data-m="${k}" d="${warp(d)}"/>`).join('')+`<path class="fib" d="${warp(fib)}"/>`);
+ });
+}
+figures();setTimeout(()=>{female=$("#sex").value==="f";figures()});
+document.addEventListener('change',e=>{if(e.target.id==='sex'){female=e.target.value==='f';figures()}});
+document.addEventListener('click',e=>{if(e.target.dataset?.a==='sex'){female=!female;figures()}});
 
 const reptext=x=>x.k==='cardio'?'10 إلى 20 دقيقة':x.k==='stretch'?'4×20 ثانية':x.big?'مركب: 4×8 إلى 10':'عزل: 3×12 إلى 15';
 function show(k){
