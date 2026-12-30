@@ -6,7 +6,7 @@ const add=(h)=>{const e=document.createElement('template');e.innerHTML=h;return 
 $('nav').append(add('<button data-t="3" aria-selected="false">تقدمي</button>'));
 $('main').append(add('<section hidden><div class="card"><label>التمرين<select id="pick"></select></label><div id="chart"></div></div></section>'));
 // nutrition lives in the plan tab and uses the same button
-$('#make').before(add('<label>النشاط<select id="act"><option value="1.2">قليل</option><option value="1.375">خفيف</option><option value="1.55" selected>متوسط</option><option value="1.725">عالٍ</option></select></label>'));
+$('#cycle').closest('label').before(add('<label>النشاط<select id="act"><option value="1.2">قليل</option><option value="1.375">خفيف</option><option value="1.55" selected>متوسط</option><option value="1.725">عالٍ</option></select></label>'));
 $('#plan').before(add('<div id="food"></div>'));
 // calories: Mifflin-St Jeor, activity, then goal
 $('#make').addEventListener('click',()=>{
@@ -14,22 +14,23 @@ $('#make').addEventListener('click',()=>{
  if(!(w>=30&&w<=250&&h>=120&&h<=230&&a>=12&&a<=90))return $('#food').replaceChildren(); // the plan shows the input error
  if(a<18)return box('لمن هم دون 18 لا نعرض أرقام سعرات. راجع طبيبًا أو مختص تغذية.');
  const f=$('#sex').value==='f',g=$('#goal').value;
+ const bmi=w/(h/100)**2;
  const bmr=10*w+6.25*h-5*a+(f?-161:5),tdee=bmr*$('#act').value;
- const kcal=Math.round(Math.max(tdee*{mass:1.1,fat:.8,str:1.05}[g],bmr,f?1200:1500));
+ const kcal=Math.round(Math.max(tdee*{mass:1.1,fat:bmi<18.5?1:.8,fit:1,str:1.05}[g],bmr,f?1200:1500));
  // protein uses weight capped at BMI 27.5 so high body weight does not inflate it
- const protein=Math.round(Math.min(w,27.5*(h/100)**2)*(g==='fat'?2:1.8));
+ const protein=Math.round(Math.min(w,27.5*(h/100)**2)*({fat:2,fit:1.6}[g]||1.8));
  const fat=Math.round(kcal*.25/9),carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
  box(`<h2>${kcal} سعرة يوميًا</h2><ul><li>بروتين ${protein} غم</li><li>كاربوهيدرات ${carbs} غم</li><li>دهون ${fat} غم</li></ul><small>حرقك اليومي المقدّر: ${Math.round(tdee)} سعرة. تقدير عام وليس وصفة طبية، واستشر مختصًا عند الحمل أو الرضاعة أو وجود مرض.</small>`);
 });
 // per-exercise buttons
 function deco(){
- document.querySelectorAll('#list li,#plan li,#course li').forEach(li=>{
+ document.querySelectorAll('#found li,#list li,#plan li,#course li').forEach(li=>{
   if(li.querySelector('.acts'))return;
   const b=li.querySelector('bdi'),name=b?b.textContent:li.firstChild.textContent.trim();
-  const key=Object.keys(CLIPS).find(n=>norm(name).includes(norm(n)));
+  const hit=byName(name)||matchEx(name),key=hit&&CLIPS[hit.name]?hit.name:undefined;
   const d=add('<div class="acts"></div>');
   if(key){const x=add('<button>عرض 3D</button>');x.onclick=()=>show3d(key);d.append(x)}
-  const y=add('<button>سجّل جولة</button>');y.onclick=()=>logSet(key||name);d.append(y);li.append(d);
+  const y=add('<button>سجّل جولة</button>');y.onclick=()=>logSet(hit?hit.name:name);d.append(y);li.append(d);
  });
  // export buttons
  const c=$('#course');

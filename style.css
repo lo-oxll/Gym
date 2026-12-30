@@ -43,3 +43,9 @@ dialog{width:min(560px,94vw);background:var(--card);color:var(--ink);border:1px 
 .figs svg{max-height:300px}
 @media print{#view,#vmsg{display:none}}
 section[hidden]{display:none}
+h3{font-size:.95rem;margin-top:12px}
+#q{margin-bottom:10px}
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.alts button{border:1px solid var(--line);background:none;border-radius:20px;padding:2px 12px;font-size:.8rem}
+.alts [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+summary{cursor:pointer;font-size:.8rem;margin-top:4px}
+#tocourse{margin-top:10px}
