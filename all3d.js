@@ -46,4 +46,44 @@ function previews(){
 }
 new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.matches('.pv'))))previews()}).observe($('main'),{childList:true,subtree:true});
 previews();
+// بدائل التمرين في «كورسي»: تمارين من نفس مجموعة الفائدة
+const picker=document.createElement('dialog');picker.setAttribute('aria-label','بدائل التمرين');document.body.append(picker);
+const exerciseOf=line=>ALL.filter(x=>line.startsWith(x.name)).sort((a,b)=>b.name.length-a.name.length)[0]||matchEx(line);
+function swap(line,nth,old,name){
+ // يبقي العدات كما هي، ويبدل الاسم فقط
+ const rest=line.startsWith(old.name)?line.slice(old.name.length).trim():[/[إا]حماء/.test(line)?'إحماء':'',(line.match(/\d.*$/)||[''])[0]].filter(Boolean).join(' ');
+ const lines=$('#txt').value.split('\n');let seen=0;
+ const i=lines.findIndex(s=>s.trim()===line&&seen++===nth);
+ if(i>=0)lines[i]=(name+' '+rest).trim();
+ $('#txt').value=lines.join('\n');
+ const y=scrollY;$('#sort').click();scrollTo(0,y);
+}
+function choose(li){
+ const line=li.querySelector('bdi').textContent,old=exerciseOf(line);
+ const nth=[...document.querySelectorAll('#course li bdi')].filter(b=>b.textContent===line).indexOf(li.querySelector('bdi'));
+ const head=document.createElement('h2');head.textContent='بدائل «'+old.name+'»';
+ const ul=document.createElement('ul');
+ ALL.filter(x=>x.k===old.k&&x.g===old.g&&x.name!==old.name).forEach(x=>{
+  const item=document.createElement('li'),b=document.createElement('button'),text=document.createElement('span'),eq=document.createElement('small');
+  b.type='button';b.className='choice';
+  const id=CLIPS[x.name]?.[0],dir=PREV.get(id);
+  if(dir){const img=new Image(72,72);img.loading='lazy';img.alt='';img.src=`data/previews/${dir}/${id}.webp`;b.append(img)}
+  eq.textContent=x.eq;text.append(x.name,eq);b.append(text);
+  b.onclick=()=>{picker.close();swap(line,nth,old,x.name)};
+  item.append(b);ul.append(item);
+ });
+ const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='إلغاء';close.onclick=()=>picker.close();
+ picker.replaceChildren(head,ul,close);picker.showModal();
+}
+function altButtons(){
+ document.querySelectorAll('#course li').forEach(li=>{
+  const acts=li.querySelector('.acts'),line=li.querySelector('bdi')?.textContent;
+  if(!acts||!line||acts.querySelector('.alt'))return;
+  const x=exerciseOf(line);
+  if(!x||!ALL.some(y=>y.k===x.k&&y.g===x.g&&y!==x))return;
+  const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='بدائل التمرين';b.onclick=()=>choose(li);acts.append(b);
+ });
+}
+new MutationObserver(altButtons).observe($('#course'),{childList:true,subtree:true});
+altButtons();
 })();

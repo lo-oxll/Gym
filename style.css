@@ -66,3 +66,7 @@ li.has-pv{position:relative;padding-left:108px;min-height:114px}
 .pv{position:absolute;left:0;top:9px;width:96px;height:96px;border-radius:10px;background:#2b3445}
 #vbar+.acts[hidden]{display:none}
 @media print{.pv{display:none}li.has-pv{padding-left:0;min-height:0}}
+/* بدائل التمرين */
+#course .acts{flex-wrap:wrap}
+.choice{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;text-align:right}
+.choice img{border-radius:8px;background:#2b3445;flex:none}
