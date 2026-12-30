@@ -1,33 +1,59 @@
 // الأداء الصحيح والأخطاء الشائعة تحت المجسم.
 (()=>{
 const REG={elbows:'المرفقين',knees:'الركبتين',back:'الظهر',hips:'الورك',shoulders:'الكتفين',wrists:'الرسغين',head:'الرأس',neck:'الرقبة',feet:'القدمين',ankles:'الكاحلين',torso:'الجذع',arms:'الذراعين',legs:'الرجلين'};
-const wrong=document.createElement('div');wrong.className='acts';wrong.style.flexWrap='wrap';wrong.hidden=true;
-const toggle=document.createElement('button');toggle.textContent='الحركات الخطأ';toggle.setAttribute('aria-expanded','false');toggle.disabled=true;
 const look=document.createElement('button');look.textContent=window.SKIN?'المظهر العادي':'المظهر التشريحي';
 look.onclick=()=>{try{localStorage.setItem('look',window.SKIN?'plain':'anatomy');location.reload()}catch(e){}};
-$('#vbar').append(look,toggle);$('#vbar').after(wrong);
-let byId={},current,failed=false;
-toggle.onclick=()=>{
- if(failed)return load();
- wrong.hidden=!wrong.hidden;toggle.setAttribute('aria-expanded',!wrong.hidden);
- if(wrong.hidden)wrong.firstChild?.click(); // عند الإخفاء يرجع الأداء الصحيح
-};
-function draw(){
- const list=byId[CLIPS[current]?.[0]]?.mistakes||[];
- wrong.replaceChildren();
- toggle.disabled=!failed&&!list.length;
- const add=(text,m)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',!m);
-  b.onclick=()=>{try{window.viewer3d.compare(m,!!m);[...wrong.children].forEach(c=>c.setAttribute('aria-pressed',c===b))}catch(e){$('#vmsg').textContent='هذا الخطأ غير متوفر لهذا التمرين.'}};wrong.append(b)};
- if(list.length){add('الأداء الصحيح',null);list.forEach(m=>add('خطأ'+(REG[m.region]?' '+REG[m.region]:'')+': '+m.label,m))}
+$('#vbar').append(look);
+let byId={},failed=false;
+const panels=[];
+// زر «الحركات الخطأ» وقائمتها لكل عارض 3D
+function panel(bar,status,getViewer){
+ const wrong=document.createElement('div');wrong.className='acts wrong';wrong.hidden=true;
+ const toggle=document.createElement('button');toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.disabled=true;
+ bar.after(wrong);
+ let id;
+ function draw(){
+  const list=byId[id]?.mistakes||[];
+  wrong.replaceChildren();
+  toggle.textContent=failed?'تعذّر تحميل الأخطاء، أعد المحاولة':'الحركات الخطأ';
+  toggle.disabled=!failed&&!list.length;
+  const add=(text,m)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',!m);
+   b.onclick=()=>{try{getViewer().compare(m,!!m);[...wrong.children].forEach(c=>c.setAttribute('aria-pressed',c===b))}catch(e){status.textContent='هذا الخطأ غير متوفر لهذا التمرين.'}};wrong.append(b)};
+  if(list.length){add('الأداء الصحيح',null);list.forEach(m=>add('خطأ'+(REG[m.region]?' '+REG[m.region]:'')+': '+m.label,m))}
+ }
+ toggle.onclick=()=>{
+  if(failed)return load();
+  wrong.hidden=!wrong.hidden;toggle.setAttribute('aria-expanded',!wrong.hidden);
+  if(wrong.hidden)wrong.firstChild?.click(); // عند الإخفاء يرجع الأداء الصحيح
+ };
+ draw();
+ const p={toggle,draw,show(clip){id=clip;draw()}};
+ panels.push(p);return p;
 }
-window.onClip=key=>{current=key;draw()};
+// تحت المجسم
+const main=panel($('#vbar'),$('#vmsg'),()=>window.viewer3d);
+$('#vbar').append(main.toggle);
+window.onClip=key=>main.show(CLIPS[key]?.[0]);
+// نافذة «عرض 3D»
+const dlgBar=$('#cv').parentElement.querySelector('.acts');
+const popup=panel(dlgBar,$('#cv').parentElement.querySelector('p'),()=>popupViewer);
+dlgBar.querySelector('[data-a="x"]').before(popup.toggle);
+let popupViewer;
+const loadClip=Viewer3D.prototype.load;
+Viewer3D.prototype.load=async function(clip,...args){
+ const inPopup=this.canvas===$('#cv');
+ if(inPopup){popupViewer=this;popup.show()}
+ const done=await loadClip.call(this,clip,...args);
+ if(inPopup&&done)popup.show(clip);
+ return done;
+};
 const json=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status+' for '+u);return r.json()});
 function load(){
- failed=false;toggle.textContent='الحركات الخطأ';
+ failed=false;panels.forEach(p=>p.draw());
  json('data/catalog.json').catch(()=>json(window.REPO+'data/catalog.json')).then(j=>{
   byId=Object.fromEntries((Array.isArray(j)?j:j.exercises).map(x=>[x.id,x]));
-  if(current)draw();
- }).catch(e=>{console.error(e);failed=true;toggle.disabled=false;toggle.textContent='تعذّر تحميل الأخطاء، أعد المحاولة'});
+  panels.forEach(p=>p.draw());
+ }).catch(e=>{console.error(e);failed=true;panels.forEach(p=>p.draw())});
 }
 load();
 // معاينة متحركة أمام كل تمرين

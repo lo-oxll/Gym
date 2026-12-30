@@ -70,3 +70,6 @@ li.has-pv{position:relative;padding-left:108px;min-height:114px}
 #course .acts{flex-wrap:wrap}
 .choice{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;text-align:right}
 .choice img{border-radius:8px;background:#2b3445;flex:none}
+.wrong{flex-wrap:wrap}.wrong[hidden]{display:none}
+.wrong button[aria-pressed=true]{border-color:var(--hot)}
+dialog .acts{flex-wrap:wrap}dialog .acts button{padding:6px 14px}
