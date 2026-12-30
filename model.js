@@ -2,10 +2,12 @@
 (()=>{
 const view=$('#view'),msg=$('#vmsg'),title=$('#vname'),bar=$('#vbar');
 const dialogShow=window.show3d;
+const retry=document.createElement('button');
+retry.textContent='إعادة المحاولة';retry.className='btn';retry.hidden=true;retry.onclick=()=>open3d(name);msg.after(retry);
 let viewer,name,sex=$('#sex').value==='f'?'female':'male',run=0;
 async function open3d(key){
   name=key;title.textContent=key;msg.textContent='جارٍ التحميل…';view.classList.add('busy');
-  const id=++run;
+  const id=++run;retry.hidden=true;
   try{
     viewer??=new Viewer3D($('#mcv'),{data:'data'});
     viewer.play();
@@ -15,7 +17,7 @@ async function open3d(key){
     msg.textContent='اسحب للتدوير، وقرّب بإصبعين.';view.classList.remove('busy');
   }catch(e){
     if(id!==run)return;
-    msg.textContent='تعذّر عرض المجسم. تحقق من الاتصال ودعم المتصفح للرسوم ثلاثية الأبعاد ثم اضغط على العضلة مجددًا.';view.classList.remove('busy');
+    msg.textContent='تعذّر عرض المجسم. تحقق من الاتصال ودعم المتصفح للرسوم ثلاثية الأبعاد. السبب: '+(e?.message||e);retry.hidden=false;console.error(e);view.classList.remove('busy');
   }
 }
 window.show3d=key=>$('#view').closest('section').hidden?dialogShow(key):(open3d(key),view.scrollIntoView({block:'nearest'}));

@@ -1,18 +1,19 @@
 // Serves the original data/<dir>/<file> paths from the bundles in data/packs.
 (()=>{
-const cache=new Map();
+const cache=new Map(),KEEP=8;
+let index;
+const load=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status+' for '+url);return r.arrayBuffer()});
 function get(url){
-  let p=cache.get(url);
-  if(!p){
-    p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status+' for '+url);return r.arrayBuffer()});
-    p.catch(()=>cache.delete(url));
-    cache.set(url,p);
-  }
+  const p=cache.get(url)??load(url);
+  cache.delete(url);cache.set(url,p); // newest last
+  if(cache.size>KEEP)cache.delete(cache.keys().next().value);
+  p.catch(()=>{if(cache.get(url)===p)cache.delete(url)});
   return p;
 }
 window.packFetch=async(path,signal)=>{
-  const index=JSON.parse(new TextDecoder().decode(await get('data/packs/index.json')));
-  const entry=index[path];
+  index??=load('data/packs/index.json').then(b=>JSON.parse(new TextDecoder().decode(b)));
+  index.catch(()=>index=undefined);
+  const entry=(await index)[path];
   if(!entry)throw new Error('Missing '+path);
   const [name,start,length]=entry,buf=await get('data/packs/'+name+'.bin');
   signal?.throwIfAborted();

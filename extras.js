@@ -3,19 +3,24 @@ const get=()=>{try{return JSON.parse(localStorage.getItem('log'))||[]}catch(e){r
 const put=v=>{try{localStorage.setItem('log',JSON.stringify(v))}catch(e){}};
 const add=(h)=>{const e=document.createElement('template');e.innerHTML=h;return e.content.firstChild};
 // tabs
-[['التغذية',`<div class="card form"><label>النشاط<select id="act"><option value="1.2">قليل</option><option value="1.375">خفيف</option><option value="1.55" selected>متوسط</option><option value="1.725">عالٍ</option></select></label><button class="go" id="kcal">احسب</button></div><div id="food"></div>`],
-['تقدمي',`<div class="card"><label>التمرين<select id="pick"></select></label><div id="chart"></div></div>`]].forEach(([t,h],i)=>{
- $('nav').append(add(`<button data-t="${i+3}" aria-selected="false">${t}</button>`));
- const s=add(`<section hidden>${h}</section>`);$('main').append(s)});
-// calories: formula from height
-$('#kcal').onclick=()=>{
- const w=+$('#w').value,h=+$('#h').value,a=+$('#age').value;
- if(!(w>=30&&h>=120&&a>=12)){$('#food').innerHTML='<div class="card">املأ الوزن والطول والعمر في تبويب «برنامج يناسبك».</div>';return}
- const ref=h-100+5,p=ref*2,f=ref*.5,g=a<18?'str':$('#goal').value;
- let c=ref*3.3+(g==='mass'?75:g==='fat'?-100:0);
- const k=4*p+4*c+9*f,tdee=(10*w+6.25*h-5*a+($('#sex').value==='f'?-161:5))*$('#act').value;
- $('#food').innerHTML=`<div class="card"><h2>${Math.round(k)} سعرة يوميًا</h2><ul><li>بروتين ${Math.round(p)} غم</li><li>كاربوهيدرات ${Math.round(c)} غم</li><li>دهون ${Math.round(f)} غم</li></ul>${a<18?'<p>أقل من 18: راجع مختص تغذية، فهذه المعادلة للبالغين.</p>':`<small>تقدير حرقك اليومي بمعادلة Mifflin: ${Math.round(tdee)} سعرة. إذا كان الفرق كبيرًا عن الرقم أعلاه فعدّل الكاربوهيدرات.</small>`}</div>`;
-};
+$('nav').append(add('<button data-t="3" aria-selected="false">تقدمي</button>'));
+$('main').append(add('<section hidden><div class="card"><label>التمرين<select id="pick"></select></label><div id="chart"></div></div></section>'));
+// nutrition lives in the plan tab and uses the same button
+$('#make').before(add('<label>النشاط<select id="act"><option value="1.2">قليل</option><option value="1.375">خفيف</option><option value="1.55" selected>متوسط</option><option value="1.725">عالٍ</option></select></label>'));
+$('#plan').before(add('<div id="food"></div>'));
+// calories: Mifflin-St Jeor, activity, then goal
+$('#make').addEventListener('click',()=>{
+ const w=+$('#w').value,h=+$('#h').value,a=+$('#age').value,box=t=>$('#food').innerHTML=`<div class="card">${t}</div>`;
+ if(!(w>=30&&w<=250&&h>=120&&h<=230&&a>=12&&a<=90))return $('#food').replaceChildren(); // the plan shows the input error
+ if(a<18)return box('لمن هم دون 18 لا نعرض أرقام سعرات. راجع طبيبًا أو مختص تغذية.');
+ const f=$('#sex').value==='f',g=$('#goal').value;
+ const bmr=10*w+6.25*h-5*a+(f?-161:5),tdee=bmr*$('#act').value;
+ const kcal=Math.round(Math.max(tdee*{mass:1.1,fat:.8,str:1.05}[g],bmr,f?1200:1500));
+ // protein uses weight capped at BMI 27.5 so high body weight does not inflate it
+ const protein=Math.round(Math.min(w,27.5*(h/100)**2)*(g==='fat'?2:1.8));
+ const fat=Math.round(kcal*.25/9),carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+ box(`<h2>${kcal} سعرة يوميًا</h2><ul><li>بروتين ${protein} غم</li><li>كاربوهيدرات ${carbs} غم</li><li>دهون ${fat} غم</li></ul><small>حرقك اليومي المقدّر: ${Math.round(tdee)} سعرة. تقدير عام وليس وصفة طبية، واستشر مختصًا عند الحمل أو الرضاعة أو وجود مرض.</small>`);
+});
 // per-exercise buttons
 function deco(){
  document.querySelectorAll('#list li,#plan li,#course li').forEach(li=>{
@@ -59,5 +64,30 @@ function charts(){
  const v=Object.values(best),max=Math.max(...v)||1,pt=v.map((y,i)=>[v.length>1?10+i*280/(v.length-1):150,130-y/max*110]);
  $('#chart').innerHTML=`<svg viewBox="0 0 300 140" direction="ltr"><polyline fill="none" stroke="var(--hot)" stroke-width="3" points="${pt.join(' ')}"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--hot)"/><text x="${p[0]}" y="${p[1]-7}" font-size="9" text-anchor="middle" fill="var(--ink)">${v[i]}</text>`).join('')}</svg><ul>${L.slice(-10).reverse().map(x=>`<li>${x.w} كغم × ${x.r}<small>${x.d}</small></li>`).join('')}</ul>`;
 }
+// log backup
+const backup=add('<div class="card"><div class="acts"><button>تصدير السجل</button><button>استيراد السجل</button></div><input type="file" accept=".json,application/json" hidden><small role="status">السجل محفوظ في هذا المتصفح فقط، فاحتفظ بنسخة منه.</small></div>');
+$('#chart').closest('section').append(backup);
+const [out,inp]=backup.querySelectorAll('button'),file=backup.querySelector('input'),note=backup.querySelector('small');
+out.onclick=()=>{
+ const log=get();if(!log.length){note.textContent='لا يوجد تسجيل لتصديره.';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log)],{type:'application/json'}));
+ a.download='training-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+inp.onclick=()=>file.click();
+const valid=x=>x&&typeof x.n==='string'&&x.n.length>0&&x.n.length<=200&&Number.isFinite(x.w)&&x.w>=0&&Number.isFinite(x.r)&&x.r>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.d);
+file.onchange=async()=>{
+ const f=file.files[0];file.value='';if(!f)return;
+ try{
+  if(f.size>2e6)throw 0;
+  const data=JSON.parse(await f.text());
+  if(!Array.isArray(data)||!data.every(valid))throw 0;
+  // merge: identical sets are kept, but re-importing the same file adds nothing
+  const log=get(),have={},id=x=>JSON.stringify([x.n,x.w,x.r,x.d]);
+  log.forEach(x=>have[id(x)]=(have[id(x)]||0)+1);
+  const fresh=data.filter(x=>have[id(x)]?(have[id(x)]--,false):true).map(({n,w,r,d})=>({n,w,r,d}));
+  localStorage.setItem('log',JSON.stringify([...log,...fresh].sort((a,b)=>a.d.localeCompare(b.d))));
+  note.textContent='أُضيف '+fresh.length+' من السجلات.';charts();
+ }catch(e){note.textContent='تعذّر الاستيراد: الملف غير صالح أو مساحة التخزين ممتلئة.'}
+};
 $('#pick').onchange=charts;charts();deco();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
