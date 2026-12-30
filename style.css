@@ -42,3 +42,4 @@ dialog{width:min(560px,94vw);background:var(--card);color:var(--ink);border:1px 
 #vbar{margin:6px 0 14px;flex-wrap:wrap}#vbar button{padding:6px 14px}#vbar [aria-pressed=true]{border-color:var(--hot)}
 .figs svg{max-height:300px}
 @media print{#view,#vmsg{display:none}}
+section[hidden]{display:none}
