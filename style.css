@@ -73,3 +73,4 @@ li.has-pv{position:relative;padding-left:108px;min-height:114px}
 .wrong{flex-wrap:wrap}.wrong[hidden]{display:none}
 .wrong button[aria-pressed=true]{border-color:var(--hot)}
 dialog .acts{flex-wrap:wrap}dialog .acts button{padding:6px 14px}
+.offline{text-align:center}.offline small{display:block;margin-top:6px}@media print{.offline{display:none}}

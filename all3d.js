@@ -112,4 +112,49 @@ function altButtons(){
 }
 new MutationObserver(altButtons).observe($('#course'),{childList:true,subtree:true});
 altButtons();
+// التحميل للعمل دون إنترنت. يُحفظ في مخزن مستقل لا يمسحه تحديث الموقع
+if('caches' in window&&'serviceWorker' in navigator){
+ const btn=document.createElement('button'),info=document.createElement('small');
+ btn.type='button';btn.className='btn';info.setAttribute('role','status');
+ const box=document.createElement('p');box.className='offline';box.append(btn,info);$('main').append(box);
+ const FONT=document.querySelector('link[href*="fonts.googleapis"]')?.href;
+ const files=['data/skins/male.jpg','data/skins/female.jpg','data/skins/male-anatomy.jpg','data/skins/female-anatomy.jpg',...[...PREV].map(([id,dir])=>`data/previews/${dir}/${id}.webp`)];
+ const url=u=>new URL(u,location.href).href;
+ const fetchOk=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' for '+u);return r};
+ async function missing(){
+  const cache=await caches.open('offline-data'),have=new Set((await cache.keys()).map(r=>r.url));
+  const data=await json('data/offline.json');
+  return{cache,data:data.filter(p=>!have.has(url('offline/'+p))),files:files.filter(f=>!have.has(url(f)))};
+ }
+ function ready(){btn.hidden=true;info.textContent='الموقع جاهز للعمل دون إنترنت.'}
+ async function download(){
+  btn.disabled=true;info.textContent='جارٍ التحضير…';
+  try{
+   navigator.storage?.persist?.().catch(()=>{});
+   await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+   const{cache,data,files:rest}=await missing(),index=await json('data/packs/index.json');
+   const packs=new Map();data.forEach(p=>{const e=index[p];if(!e)throw new Error('Not indexed: '+p);if(!packs.has(e[0]))packs.set(e[0],[]);packs.get(e[0]).push([p,e])});
+   let done=0,failed=0;const total=packs.size+rest.length;
+   const step=async job=>{try{await job()}catch(e){if(e.name==='QuotaExceededError')throw e;console.error(e);failed++}info.textContent=`جارٍ التحميل ${Math.round(++done/total*100)}%، أبقِ الصفحة مفتوحة.`};
+   for(const[name,list]of packs)await step(async()=>{
+    const buf=await(await fetchOk(`data/packs/${name}.bin?offline`)).arrayBuffer();
+    for(const[p,[,start,length]]of list){if(buf.byteLength<start+length)throw new Error('Short pack '+name);await cache.put('offline/'+p,new Response(buf.slice(start,start+length)))}
+   });
+   for(const f of rest)await step(async()=>cache.put(f,await fetchOk(f)));
+   if(FONT)try{ // الخط اختياري: يوجد خط بديل
+    const css=await fetchOk(FONT),text=await css.clone().text();await cache.put(FONT,css);
+    for(const[,u]of text.matchAll(/url\((https:[^)]+)\)/g))await cache.put(u,await fetchOk(u));
+   }catch(e){console.error(e)}
+   if(failed)throw new Error(failed+' failed');
+   ready();
+  }catch(e){
+   console.error(e);
+   info.textContent=e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي.':'لم يكتمل التحميل. تأكد من الإنترنت ثم أعد المحاولة، وسيكمل من حيث توقف.';
+   btn.disabled=false;
+  }
+ }
+ btn.textContent='تحميل للعمل دون إنترنت (نحو 170 ميغابايت)';
+ btn.onclick=download;
+ missing().then(m=>{if(!m.data.length&&!m.files.length)ready()}).catch(e=>console.error(e));
+}
 })();

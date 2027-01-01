@@ -15,6 +15,8 @@ function get(url){
 window.packFetch=async(path,signal)=>{
   index??=load('data/packs/index.json').then(b=>JSON.parse(new TextDecoder().decode(b)));
   index.catch(()=>index=undefined);
+  const saved=await globalThis.caches?.match('offline/'+path).catch(()=>{}); // محمّل للعمل دون إنترنت
+  if(saved){signal?.throwIfAborted();return saved}
   const entry=(await index)[path];
   if(!entry){ // ليس في الحزم المحلية: نجلبه من المستودع
     const r=await fetch(window.REPO+path,{signal});
